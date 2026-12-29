@@ -158,7 +158,7 @@ export function ExpertisePage() {
                 <Reveal key={profile.id} delay={idx * 0.05}>
                   <div className="h-full rounded-xl border border-silver bg-pure p-7">
                     <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-forest">
-                      {profile.section_key.replace(/-/g, " ")}
+                      {profile.section_key.replace(/[-_]/g, " ")}
                     </p>
                     <h2 className="mt-2 font-display text-xl font-bold text-ink">
                       {profile.title}

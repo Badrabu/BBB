@@ -38,10 +38,22 @@ export async function apiFetch<T>(
       const body = (await response.json()) as {
         error?: string;
         message?: string;
-        details?: unknown;
+        details?: {
+          fieldErrors?: Record<string, string[] | undefined>;
+          formErrors?: string[];
+        };
       };
       message = body.message || body.error || message;
       details = body.details;
+      if (body.details?.fieldErrors) {
+        const fieldSummary = Object.entries(body.details.fieldErrors)
+          .filter(([, errs]) => Array.isArray(errs) && errs.length > 0)
+          .map(([field, errs]) => `${field}: ${errs![0]}`)
+          .join("; ");
+        if (fieldSummary) {
+          message = `${message} (${fieldSummary})`;
+        }
+      }
     } catch {
       // ignore JSON parse failure on non-JSON error responses
     }

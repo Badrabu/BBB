@@ -427,4 +427,37 @@ describe("Phase 2: D1 Schema, Migrations, R2 Media & APIs", () => {
     };
     expect(overviewAfter.settings.contact_recipient_email).toBeUndefined();
   });
+
+  it("allows updating and publishing seeded professional profile placeholders with underscore section_keys", async () => {
+    const { env } = createTestEnv();
+
+    const updateRes = await app.request(
+      "/api/admin/profiles/profile-focus-placeholder",
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          section_key: "capabilities_overview",
+          title: "Capabilities & Focus Areas",
+          content: "Building practical software, data tools, and educational books.",
+          metadata: {},
+          is_placeholder: false,
+          visibility: "public",
+          display_order: 2,
+          publication_status: "published",
+        }),
+      },
+      env
+    );
+    expect(updateRes.status).toBe(200);
+
+    const expertiseRes = await app.request("/api/public/expertise", {}, env);
+    expect(expertiseRes.status).toBe(200);
+    const expertise = (await expertiseRes.json()) as {
+      profiles: { section_key: string; title: string }[];
+    };
+    expect(expertise.profiles).toHaveLength(1);
+    expect(expertise.profiles[0].section_key).toBe("capabilities_overview");
+    expect(expertise.profiles[0].title).toBe("Capabilities & Focus Areas");
+  });
 });

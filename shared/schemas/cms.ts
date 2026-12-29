@@ -128,8 +128,18 @@ export const skillInputSchema = z.object({
   publication_status: z.enum(PUBLICATION_STATUSES).default("draft"),
 });
 
+export const sectionKeySchema = z
+  .string()
+  .trim()
+  .min(1, "Section key is required")
+  .max(120)
+  .regex(
+    /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/,
+    "Section key must use lowercase letters, numbers, hyphens, or underscores"
+  );
+
 export const professionalProfileInputSchema = z.object({
-  section_key: slugSchema,
+  section_key: sectionKeySchema,
   title: z.string().trim().min(1, "Title is required").max(200),
   content: z.string().trim().max(20000).default(""),
   metadata: z.record(z.string(), z.unknown()).default({}),
