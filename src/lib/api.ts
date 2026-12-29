@@ -123,3 +123,40 @@ export function fetchPublicExpertise(
     profiles: ProfessionalProfileRecord[];
   }>(`/api/public/expertise${qs ? `?${qs}` : ""}`, { signal });
 }
+
+export interface ContactConfigResponse {
+  turnstileSiteKey: string;
+  turnstileEnabled: boolean;
+  emailNotificationsConfigured: boolean;
+}
+
+export interface ContactSubmitResponse {
+  ok: true;
+  id: string;
+  stored: true;
+  emailDeliveryStatus: "sent" | "failed" | "skipped";
+  message: string;
+}
+
+export function fetchContactConfig(signal?: AbortSignal) {
+  return apiFetch<ContactConfigResponse>("/api/contact/config", { signal });
+}
+
+export function submitContactForm(payload: {
+  name: string;
+  email: string;
+  organization: string;
+  category: string;
+  subject: string;
+  message: string;
+  project_id?: string | null;
+  source_attribution: string;
+  turnstile_token: string;
+  website?: string;
+}) {
+  return apiFetch<ContactSubmitResponse>("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}

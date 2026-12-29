@@ -4,6 +4,7 @@ import { securityHeaders } from "./middleware/security";
 import { publicApiRoutes } from "./routes/public";
 import { adminApiRoutes } from "./routes/admin";
 import { publicMediaRoutes } from "./routes/media";
+import { createContactRoutes } from "./routes/contact";
 import { getPublishedSitemapEntries } from "./services/cms";
 
 function escapeXml(value: string): string {
@@ -15,7 +16,11 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-export function createApp() {
+export interface CreateAppOptions {
+  fetchFn?: typeof fetch;
+}
+
+export function createApp(options: CreateAppOptions = {}) {
   const app = new Hono<AppEnv>();
 
   app.use("*", securityHeaders);
@@ -46,8 +51,9 @@ export function createApp() {
     });
   });
 
-  // Public & Admin APIs + R2 Media delivery
+  // Public, Contact, Admin APIs + R2 Media delivery
   app.route("/api/public", publicApiRoutes);
+  app.route("/api/contact", createContactRoutes(options.fetchFn));
   app.route("/api/admin", adminApiRoutes);
   app.route("/media", publicMediaRoutes);
 

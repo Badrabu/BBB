@@ -1,17 +1,33 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
-import { ArrowUpRight, Info, Mail, Send } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  Mail,
+  Send,
+} from "lucide-react";
 import {
   CONTACT_CATEGORIES,
   CONTACT_CATEGORY_LABELS,
   type ContactCategory,
 } from "@shared/constants/brand";
-import { fetchPublicOverview } from "@/lib/api";
+import type { ProjectRecord } from "@shared/types/cms";
+import {
+  ApiError,
+  fetchContactConfig,
+  fetchPublicOverview,
+  fetchPublicProjects,
+  submitContactForm,
+  type ContactSubmitResponse,
+} from "@/lib/api";
 import { usePageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Reveal } from "@/components/motion/Reveal";
+import { TurnstileWidget } from "@/components/public/TurnstileWidget";
 
 function parseInitialCategory(raw: string | null): ContactCategory {
   if (raw && (CONTACT_CATEGORIES as readonly string[]).includes(raw)) {
@@ -35,34 +51,106 @@ export function ConnectPage() {
   const [category, setCategory] = useState<ContactCategory>(() =>
     parseInitialCategory(searchParams.get("category"))
   );
+  const [projectId, setProjectId] = useState<string>(
+    () => searchParams.get("project") ?? ""
+  );
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState("");
+
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
+
+  const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [socialLinks, setSocialLinks] = useState<{
     linkedin: string;
     github: string;
   }>({ linkedin: "", github: "" });
 
+  const [submitting, setSubmitting] = useState(false);
+  const [submitResult, setSubmitResult] = useState<ContactSubmitResponse | null>(
+    null
+  );
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   useEffect(() => {
     const controller = new AbortController();
-    fetchPublicOverview(controller.signal)
-      .then((res) => {
+    Promise.all([
+      fetchPublicOverview(controller.signal).catch(() => null),
+      fetchContactConfig(controller.signal).catch(() => null),
+      fetchPublicProjects(undefined, controller.signal).catch(() => null),
+    ]).then(([overview, config, projRes]) => {
+      if (overview) {
         setSocialLinks({
-          linkedin: res.settings.social_linkedin_url || "",
-          github: res.settings.social_github_url || "",
+          linkedin: overview.settings.social_linkedin_url || "",
+          github: overview.settings.social_github_url || "",
         });
-      })
-      .catch(() => {
-        // optional social links fail gracefully
-      });
+      }
+      if (config) {
+        setTurnstileSiteKey(config.turnstileSiteKey || "");
+      }
+      if (projRes) {
+        setProjects(projRes.items);
+      }
+    });
     return () => controller.abort();
   }, []);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const resolveSourceAttribution = (): string => {
+    const fromQuery = searchParams.get("source")?.trim();
+    if (fromQuery) return fromQuery;
+    try {
+      return window.sessionStorage.getItem("bbb_source_attribution") || "";
+    } catch {
+      return "";
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setNotice(
-      "Contact submission storage (D1), Turnstile verification, and Resend email notifications are scheduled for Phase 5. Your message has not been sent yet."
-    );
+    setSubmitError(null);
+    setSubmitResult(null);
+
+    if (turnstileSiteKey && !turnstileToken) {
+      setSubmitError("Please complete the verification check before sending.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const response = await submitContactForm({
+        name,
+        email,
+        organization,
+        category,
+        subject,
+        message,
+        project_id: category === "project_feedback" && projectId ? projectId : null,
+        source_attribution: resolveSourceAttribution(),
+        turnstile_token: turnstileToken,
+        website: honeypot,
+      });
+
+      setSubmitResult(response);
+      setName("");
+      setEmail("");
+      setOrganization("");
+      setSubject("");
+      setMessage("");
+      setTurnstileReset((n) => n + 1);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setSubmitError(err.message);
+      } else {
+        setSubmitError(
+          "Unable to send your message right now. Please try again in a moment."
+        );
+      }
+      setTurnstileReset((n) => n + 1);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -153,6 +241,19 @@ export function ConnectPage() {
               onSubmit={handleSubmit}
               className="space-y-6 rounded-xl border border-silver bg-pure p-6 sm:p-8"
             >
+              {/* Hidden honeypot field */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                   <label
@@ -164,6 +265,7 @@ export function ConnectPage() {
                   <Input
                     id="contact-name"
                     required
+                    minLength={2}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
@@ -229,6 +331,30 @@ export function ConnectPage() {
                 </div>
               </div>
 
+              {category === "project_feedback" && projects.length > 0 && (
+                <div className="space-y-2">
+                  <label
+                    htmlFor="contact-project"
+                    className="block font-mono text-xs uppercase tracking-wider text-navy"
+                  >
+                    Related Workshop Project (Optional)
+                  </label>
+                  <select
+                    id="contact-project"
+                    value={projectId}
+                    onChange={(e) => setProjectId(e.target.value)}
+                    className="flex h-10 w-full rounded-md border border-input bg-card px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <option value="">General feedback</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="space-y-2">
                 <label
                   htmlFor="contact-subject"
@@ -262,23 +388,60 @@ export function ConnectPage() {
                 />
               </div>
 
-              {notice && (
+              {turnstileSiteKey && (
+                <TurnstileWidget
+                  siteKey={turnstileSiteKey}
+                  onToken={setTurnstileToken}
+                  resetSignal={turnstileReset}
+                />
+              )}
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
+              {submitResult && (
                 <div
                   role="status"
-                  className="flex items-start gap-2.5 rounded-lg border border-amber/40 bg-amber/10 p-4 text-sm text-ink"
+                  className={
+                    submitResult.emailDeliveryStatus === "sent"
+                      ? "flex items-start gap-2.5 rounded-lg border border-forest/40 bg-forest/10 p-4 text-sm text-forest"
+                      : "flex items-start gap-2.5 rounded-lg border border-amber/45 bg-amber/15 p-4 text-sm text-ink"
+                  }
                 >
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
-                  <span>{notice}</span>
+                  {submitResult.emailDeliveryStatus === "sent" ? (
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-forest"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Clock
+                      className="mt-0.5 h-4 w-4 shrink-0 text-amber"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div className="space-y-1">
+                    <p className="font-medium">{submitResult.message}</p>
+                    <p className="font-mono text-[11px] opacity-80">
+                      Reference ID: {submitResult.id}
+                    </p>
+                  </div>
                 </div>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                 <p className="font-mono text-[11px] text-muted-foreground">
-                  Protected by Turnstile & Resend email routing in Phase 5.
+                  Submissions are stored securely and reviewed directly.
                 </p>
-                <Button type="submit" size="lg">
+                <Button type="submit" size="lg" disabled={submitting}>
                   <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>Send Message</span>
+                  <span>{submitting ? "Sending..." : "Send Message"}</span>
                 </Button>
               </div>
             </form>
