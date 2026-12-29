@@ -23,13 +23,13 @@
     "SITE_URL": "https://builtbybadrdeen.com",
     "CF_ACCESS_TEAM_DOMAIN": "",
     "CF_ACCESS_AUD": "",
-    "TURNSTILE_SITE_KEY": ""
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHIEsXSwpxcGWPAe"
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "built-by-badrdeen-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "86b61f56-95b1-4ad6-8661-bde313e93475",
       "migrations_dir": "migrations"
     }
   ],

@@ -1,6 +1,6 @@
 export interface WorkerBindings {
   DB: D1Database;
-  MEDIA: R2Bucket;
+  MEDIA?: R2Bucket;
   ASSETS: Fetcher;
 
   ENVIRONMENT?: string;

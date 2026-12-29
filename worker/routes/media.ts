@@ -28,6 +28,13 @@ publicMediaRoutes.get("/:id", async (c) => {
     return c.json({ error: "Media asset not found" }, 404);
   }
 
+  if (!c.env.MEDIA) {
+    return c.json(
+      { error: "Media storage (R2) is not enabled on this deployment yet." },
+      503
+    );
+  }
+
   const object = await c.env.MEDIA.get(asset.object_key);
   if (!object) {
     return c.json({ error: "Media object unavailable" }, 404);
@@ -83,6 +90,12 @@ adminMediaRoutes.get("/", async (c) => {
 adminMediaRoutes.post("/upload", async (c) => {
   const admin = c.get("adminIdentity");
   if (!admin) return c.json({ error: "Unauthorized" }, 401);
+  if (!c.env.MEDIA) {
+    return c.json(
+      { error: "Cloudflare R2 is not enabled yet. Enable R2 in Cloudflare Dashboard and redeploy." },
+      503
+    );
+  }
 
   const formData = await c.req.formData().catch(() => null);
   if (!formData) {
@@ -166,6 +179,12 @@ adminMediaRoutes.post("/upload", async (c) => {
 adminMediaRoutes.put("/:id/replace", async (c) => {
   const admin = c.get("adminIdentity");
   if (!admin) return c.json({ error: "Unauthorized" }, 401);
+  if (!c.env.MEDIA) {
+    return c.json(
+      { error: "Cloudflare R2 is not enabled yet. Enable R2 in Cloudflare Dashboard and redeploy." },
+      503
+    );
+  }
 
   const id = c.req.param("id");
   const existing = await c.env.DB.prepare("SELECT * FROM media_assets WHERE id = ?")
@@ -321,7 +340,9 @@ adminMediaRoutes.delete("/:id", async (c) => {
     return c.json({ error: "Media asset not found" }, 404);
   }
 
-  await c.env.MEDIA.delete(existing.object_key);
+  if (c.env.MEDIA) {
+    await c.env.MEDIA.delete(existing.object_key);
+  }
   await c.env.DB.prepare("DELETE FROM media_assets WHERE id = ?").bind(id).run();
 
   return c.json({ ok: true, id, deleted: true });
