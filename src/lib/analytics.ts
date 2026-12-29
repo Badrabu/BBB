@@ -1,7 +1,7 @@
 import {
   normalizeAttributionSource,
   type AnalyticsEventType,
-} from "@shared/schemas/analytics";
+} from "@shared/constants/analytics";
 
 const SOURCE_STORAGE_KEY = "bbb_source_attribution";
 const recentEventTimestamps = new Map<string, number>();

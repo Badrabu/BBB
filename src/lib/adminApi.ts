@@ -16,7 +16,7 @@ import type {
   ProjectInput,
   SkillInput,
 } from "@shared/schemas/cms";
-import type { AnalyticsSummaryResponse } from "@shared/schemas/analytics";
+import type { AnalyticsSummaryResponse } from "@shared/constants/analytics";
 import { apiFetch } from "./api";
 
 export interface AdminIdentityResponse {

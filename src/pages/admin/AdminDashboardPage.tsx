@@ -20,7 +20,7 @@ import {
   ANALYTICS_EVENT_LABELS,
   ANALYTICS_EVENT_TYPES,
   type AnalyticsSummaryResponse,
-} from "@shared/schemas/analytics";
+} from "@shared/constants/analytics";
 import {
   fetchAdminAnalytics,
   fetchAdminDashboard,
