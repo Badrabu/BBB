@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { MotionConfig } from "motion/react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -10,6 +11,50 @@ import { ProjectDetailPage } from "@/pages/public/ProjectDetailPage";
 import { ExpertisePage } from "@/pages/public/ExpertisePage";
 import { ConnectPage } from "@/pages/public/ConnectPage";
 import { SectionShellPage } from "@/pages/SectionShellPage";
+
+const AdminDashboardPage = lazy(() =>
+  import("@/pages/admin/AdminDashboardPage").then((m) => ({
+    default: m.AdminDashboardPage,
+  }))
+);
+const AdminLibraryPage = lazy(() =>
+  import("@/pages/admin/AdminLibraryPage").then((m) => ({
+    default: m.AdminLibraryPage,
+  }))
+);
+const AdminWorkshopPage = lazy(() =>
+  import("@/pages/admin/AdminWorkshopPage").then((m) => ({
+    default: m.AdminWorkshopPage,
+  }))
+);
+const AdminExpertisePage = lazy(() =>
+  import("@/pages/admin/AdminExpertisePage").then((m) => ({
+    default: m.AdminExpertisePage,
+  }))
+);
+const AdminMessagesPage = lazy(() =>
+  import("@/pages/admin/AdminMessagesPage").then((m) => ({
+    default: m.AdminMessagesPage,
+  }))
+);
+const AdminMediaPage = lazy(() =>
+  import("@/pages/admin/AdminMediaPage").then((m) => ({
+    default: m.AdminMediaPage,
+  }))
+);
+const AdminSettingsPage = lazy(() =>
+  import("@/pages/admin/AdminSettingsPage").then((m) => ({
+    default: m.AdminSettingsPage,
+  }))
+);
+
+function AdminLoadingFallback() {
+  return (
+    <div className="py-12 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+      Loading CMS module...
+    </div>
+  );
+}
 
 export function App() {
   return (
@@ -43,92 +88,57 @@ export function App() {
             <Route
               index
               element={
-                <SectionShellPage
-                  sectionLabel="ADMIN"
-                  title="Dashboard Overview"
-                  description="Protected by Cloudflare Zero Trust Access."
-                  canonicalPath="/admin"
-                  phaseNote="Admin authentication and CMS dashboard will be built in Phase 4."
-                  noIndex
-                />
+                <Suspense fallback={<AdminLoadingFallback />}>
+                  <AdminDashboardPage />
+                </Suspense>
               }
             />
             <Route
               path="library"
               element={
-                <SectionShellPage
-                  sectionLabel="ADMIN / LIBRARY"
-                  title="Library Manager"
-                  description="Create, edit, publish, archive, reorder and preview books."
-                  canonicalPath="/admin/library"
-                  phaseNote="Library CMS workflows will be built in Phase 4."
-                  noIndex
-                />
+                <Suspense fallback={<AdminLoadingFallback />}>
+                  <AdminLibraryPage />
+                </Suspense>
               }
             />
             <Route
               path="workshop"
               element={
-                <SectionShellPage
-                  sectionLabel="ADMIN / WORKSHOP"
-                  title="Workshop Manager"
-                  description="Create, edit, publish, archive, reorder and preview projects."
-                  canonicalPath="/admin/workshop"
-                  phaseNote="Workshop CMS workflows will be built in Phase 4."
-                  noIndex
-                />
+                <Suspense fallback={<AdminLoadingFallback />}>
+                  <AdminWorkshopPage />
+                </Suspense>
               }
             />
             <Route
               path="expertise"
               element={
-                <SectionShellPage
-                  sectionLabel="ADMIN / EXPERTISE"
-                  title="Expertise Manager"
-                  description="Manage evidence-based skills, categories and professional profile fields."
-                  canonicalPath="/admin/expertise"
-                  phaseNote="Expertise CMS workflows will be built in Phase 4."
-                  noIndex
-                />
+                <Suspense fallback={<AdminLoadingFallback />}>
+                  <AdminExpertisePage />
+                </Suspense>
               }
             />
             <Route
               path="messages"
               element={
-                <SectionShellPage
-                  sectionLabel="ADMIN / MESSAGES"
-                  title="Contact Inbox"
-                  description="Review contact submissions, delivery status and project feedback."
-                  canonicalPath="/admin/messages"
-                  phaseNote="Contact inbox will be built in Phases 4 and 5."
-                  noIndex
-                />
+                <Suspense fallback={<AdminLoadingFallback />}>
+                  <AdminMessagesPage />
+                </Suspense>
               }
             />
             <Route
               path="media"
               element={
-                <SectionShellPage
-                  sectionLabel="ADMIN / MEDIA"
-                  title="Media Library"
-                  description="Upload, preview, replace and remove R2 media assets."
-                  canonicalPath="/admin/media"
-                  phaseNote="R2 media management will be built in Phase 4."
-                  noIndex
-                />
+                <Suspense fallback={<AdminLoadingFallback />}>
+                  <AdminMediaPage />
+                </Suspense>
               }
             />
             <Route
               path="settings"
               element={
-                <SectionShellPage
-                  sectionLabel="ADMIN / SETTINGS"
-                  title="Website Settings"
-                  description="Manage brand bio placeholders, SEO defaults and email notification routing."
-                  canonicalPath="/admin/settings"
-                  phaseNote="Site settings management will be built in Phase 4."
-                  noIndex
-                />
+                <Suspense fallback={<AdminLoadingFallback />}>
+                  <AdminSettingsPage />
+                </Suspense>
               }
             />
           </Route>
