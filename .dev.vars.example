@@ -1,0 +1,20 @@
+# Local development environment variables for Cloudflare Workers (.dev.vars)
+# Copy this file to .dev.vars for local development. NEVER commit .dev.vars.
+
+ENVIRONMENT=development
+SITE_URL=http://localhost:5173
+
+# Cloudflare Zero Trust Access (required in production)
+CF_ACCESS_TEAM_DOMAIN=
+CF_ACCESS_AUD=
+ADMIN_ALLOWED_EMAILS=owner@builtbybadrdeen.com
+
+# Local development ONLY: ignored automatically unless ENVIRONMENT=development
+DEV_BYPASS_ACCESS_EMAIL=owner@builtbybadrdeen.com
+
+# Resend email notifications (set via `wrangler secret put RESEND_API_KEY` in production)
+RESEND_API_KEY=
+
+# Cloudflare Turnstile (public site key + server-side secret)
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=

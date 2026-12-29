@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand Palette */
+  --color-navy: #111827;
+  --color-ink: #0b1220;
+  --color-ivory: #f6f4ef;
+  --color-pure: #ffffff;
+  --color-slate-muted: #8995a5;
+  --color-silver: #d9e0e7;
+  --color-amber: #e9a34a;
+  --color-forest: #4b756b;
+
+  /* Semantic Surface & Text Tokens (Light Editorial Default) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Typography */
+  --font-display: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+:root {
+  --background: #f6f4ef;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #111827;
+  --primary-foreground: #f6f4ef;
+  --secondary: #ece8df;
+  --secondary-foreground: #111827;
+  --muted: #ece8df;
+  --muted-foreground: #525f70;
+  --accent: #e9a34a;
+  --accent-foreground: #0b1220;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #d9e0e7;
+  --input: #d9e0e7;
+  --ring: #111827;
+}
+
+/* Selected Dark Technology Surface Context */
+.surface-dark {
+  --background: #0b1220;
+  --foreground: #f6f4ef;
+  --card: #111827;
+  --card-foreground: #f6f4ef;
+  --popover: #111827;
+  --popover-foreground: #f6f4ef;
+  --primary: #f6f4ef;
+  --primary-foreground: #0b1220;
+  --secondary: #1b2436;
+  --secondary-foreground: #f6f4ef;
+  --muted: #1b2436;
+  --muted-foreground: #9ca7b8;
+  --accent: #e9a34a;
+  --accent-foreground: #0b1220;
+  --border: #243044;
+  --input: #243044;
+  --ring: #e9a34a;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
