@@ -3,6 +3,12 @@ import { MotionConfig } from "motion/react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { HomePage } from "@/pages/public/HomePage";
+import { LibraryPage } from "@/pages/public/LibraryPage";
+import { BookDetailPage } from "@/pages/public/BookDetailPage";
+import { WorkshopPage } from "@/pages/public/WorkshopPage";
+import { ProjectDetailPage } from "@/pages/public/ProjectDetailPage";
+import { ExpertisePage } from "@/pages/public/ExpertisePage";
+import { ConnectPage } from "@/pages/public/ConnectPage";
 import { SectionShellPage } from "@/pages/SectionShellPage";
 
 export function App() {
@@ -12,78 +18,12 @@ export function App() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route index element={<HomePage />} />
-            <Route
-              path="/library"
-              element={
-                <SectionShellPage
-                  sectionLabel="THE LIBRARY"
-                  title="The Library"
-                  description="Books, publishing and educational projects."
-                  canonicalPath="/library"
-                  phaseNote="Database-driven books, filters, and previews will be connected in Phases 2 and 3. No fabricated titles are shown."
-                />
-              }
-            />
-            <Route
-              path="/library/:slug"
-              element={
-                <SectionShellPage
-                  sectionLabel="THE LIBRARY"
-                  title="Book Detail"
-                  description="Detailed book view powered by Cloudflare D1 and R2."
-                  canonicalPath="/library"
-                  phaseNote="Dynamic book lookup by slug will be connected in Phases 2 and 3."
-                />
-              }
-            />
-            <Route
-              path="/workshop"
-              element={
-                <SectionShellPage
-                  sectionLabel="THE WORKSHOP"
-                  title="The Workshop"
-                  description="Software applications, products and experiments."
-                  canonicalPath="/workshop"
-                  phaseNote="Database-driven projects with verified development status labels will be connected in Phases 2 and 3."
-                />
-              }
-            />
-            <Route
-              path="/workshop/:slug"
-              element={
-                <SectionShellPage
-                  sectionLabel="THE WORKSHOP"
-                  title="Project Detail"
-                  description="Detailed project breakdown, problem statement, architecture, and live links."
-                  canonicalPath="/workshop"
-                  phaseNote="Dynamic project lookup by slug will be connected in Phases 2 and 3."
-                />
-              }
-            />
-            <Route
-              path="/expertise"
-              element={
-                <SectionShellPage
-                  sectionLabel="THE EXPERTISE"
-                  title="The Expertise"
-                  description="Skills, capabilities and supporting evidence."
-                  canonicalPath="/expertise"
-                  phaseNote="Evidence-based skills and professional profile records will be connected in Phases 2 and 3."
-                />
-              }
-            />
-            <Route
-              path="/connect"
-              element={
-                <SectionShellPage
-                  sectionLabel="CONNECT"
-                  title="Connect"
-                  description="Introductions, professional opportunities, collaboration, book enquiries and project feedback."
-                  canonicalPath="/connect"
-                  phaseNote="Turnstile-protected contact form with D1 storage and Resend email notifications will be connected in Phase 5."
-                />
-              }
-            />
+            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/library/:slug" element={<BookDetailPage />} />
+            <Route path="/workshop" element={<WorkshopPage />} />
+            <Route path="/workshop/:slug" element={<ProjectDetailPage />} />
+            <Route path="/expertise" element={<ExpertisePage />} />
+            <Route path="/connect" element={<ConnectPage />} />
             <Route
               path="*"
               element={
@@ -173,7 +113,7 @@ export function App() {
                   title="Media Library"
                   description="Upload, preview, replace and remove R2 media assets."
                   canonicalPath="/admin/media"
-                  phaseNote="R2 media management will be built in Phases 2 and 4."
+                  phaseNote="R2 media management will be built in Phase 4."
                   noIndex
                 />
               }
@@ -197,4 +137,5 @@ export function App() {
     </MotionConfig>
   );
 }
+
 export default App;
