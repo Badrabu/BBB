@@ -14,6 +14,7 @@ import {
 } from "@shared/constants/brand";
 import type { CategoryRecord, ProjectRecord } from "@shared/types/cms";
 import { fetchPublicProjects } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { usePageMeta } from "@/lib/seo";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +30,10 @@ export function WorkshopPage() {
       "Software applications, digital products and experiments from BUILT BY BADRDEEN.",
     canonicalPath: "/workshop",
   });
+
+  useEffect(() => {
+    trackEvent({ eventType: "workshop_visit", path: "/workshop" });
+  }, []);
 
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
@@ -339,6 +344,14 @@ export function WorkshopPage() {
                               href={project.live_url}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={() =>
+                                trackEvent({
+                                  eventType: "demo_click",
+                                  path: `/workshop/${project.slug}`,
+                                  entityType: "project",
+                                  entitySlug: project.slug,
+                                })
+                              }
                               className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-forest hover:underline"
                             >
                               <span>Live</span>
@@ -350,6 +363,14 @@ export function WorkshopPage() {
                               href={project.github_url}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={() =>
+                                trackEvent({
+                                  eventType: "github_click",
+                                  path: `/workshop/${project.slug}`,
+                                  entityType: "project",
+                                  entitySlug: project.slug,
+                                })
+                              }
                               className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:text-ink"
                             >
                               <GitBranch className="h-3 w-3" aria-hidden="true" />

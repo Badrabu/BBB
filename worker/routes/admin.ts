@@ -19,6 +19,7 @@ import {
 } from "@shared/constants/brand";
 import { requireAdminAuth } from "../middleware/adminAuth";
 import { adminMediaRoutes } from "./media";
+import { getAnalyticsSummary } from "../services/analytics";
 import {
   createBook,
   createCategory,
@@ -130,6 +131,15 @@ adminApiRoutes.get("/dashboard", async (c) => {
     identity: c.get("adminIdentity"),
     counts,
   });
+});
+
+adminApiRoutes.get("/analytics", async (c) => {
+  const daysParam = Number(c.req.query("days") ?? "30");
+  const summary = await getAnalyticsSummary(
+    c.env.DB,
+    Number.isFinite(daysParam) ? daysParam : 30
+  );
+  return c.json(summary);
 });
 
 // ---------- Media Library ----------

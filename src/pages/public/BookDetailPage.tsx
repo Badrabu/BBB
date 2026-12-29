@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { BookRecord } from "@shared/types/cms";
 import { ApiError, fetchPublicBookBySlug } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { usePageMeta } from "@/lib/seo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,12 @@ export function BookDetailPage() {
         setActivePreviewUrl(res.item.cover_url);
         setActivePreviewCaption("");
         setLoading(false);
+        trackEvent({
+          eventType: "book_view",
+          path: `/library/${res.item.slug}`,
+          entityType: "book",
+          entitySlug: res.item.slug,
+        });
       })
       .catch((err) => {
         if (err?.name === "AbortError") return;
@@ -230,6 +237,14 @@ export function BookDetailPage() {
                       href={book.amazon_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() =>
+                        trackEvent({
+                          eventType: "book_purchase_click",
+                          path: `/library/${book.slug}`,
+                          entityType: "book",
+                          entitySlug: book.slug,
+                        })
+                      }
                     >
                       <span>View on Amazon</span>
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -242,6 +257,14 @@ export function BookDetailPage() {
                       href={book.landing_page_url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() =>
+                        trackEvent({
+                          eventType: "book_purchase_click",
+                          path: `/library/${book.slug}`,
+                          entityType: "book",
+                          entitySlug: book.slug,
+                        })
+                      }
                     >
                       <span>Book Landing Page</span>
                       <ExternalLink className="h-4 w-4" aria-hidden="true" />

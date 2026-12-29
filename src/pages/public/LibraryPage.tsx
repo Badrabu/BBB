@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { BookRecord, CategoryRecord } from "@shared/types/cms";
 import { fetchPublicBooks } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { usePageMeta } from "@/lib/seo";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,10 @@ export function LibraryPage() {
       "Books, publishing and educational projects from BUILT BY BADRDEEN.",
     canonicalPath: "/library",
   });
+
+  useEffect(() => {
+    trackEvent({ eventType: "library_visit", path: "/library" });
+  }, []);
 
   const [books, setBooks] = useState<BookRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);
@@ -299,6 +304,14 @@ export function LibraryPage() {
                           href={book.amazon_url}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={() =>
+                            trackEvent({
+                              eventType: "book_purchase_click",
+                              path: `/library/${book.slug}`,
+                              entityType: "book",
+                              entitySlug: book.slug,
+                            })
+                          }
                           className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-forest hover:underline"
                         >
                           <span>Amazon</span>

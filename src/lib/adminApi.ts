@@ -16,6 +16,7 @@ import type {
   ProjectInput,
   SkillInput,
 } from "@shared/schemas/cms";
+import type { AnalyticsSummaryResponse } from "@shared/schemas/analytics";
 import { apiFetch } from "./api";
 
 export interface AdminIdentityResponse {
@@ -51,6 +52,11 @@ export const fetchAdminMe = (signal?: AbortSignal) =>
 
 export const fetchAdminDashboard = (signal?: AbortSignal) =>
   apiFetch<AdminDashboardResponse>("/api/admin/dashboard", { signal });
+
+export const fetchAdminAnalytics = (days = 30, signal?: AbortSignal) =>
+  apiFetch<AnalyticsSummaryResponse>(`/api/admin/analytics?days=${days}`, {
+    signal,
+  });
 
 // Categories
 export type CategoryKind =

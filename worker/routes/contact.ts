@@ -12,6 +12,7 @@ import {
   getContactEmailConfig,
   sendContactNotificationEmail,
 } from "../services/email";
+import { recordAnalyticsEvent } from "../services/analytics";
 
 export function createContactRoutes(fetchFn?: typeof fetch) {
   const routes = new Hono<AppEnv>();
@@ -140,6 +141,17 @@ export function createContactRoutes(fetchFn?: typeof fetch) {
         ts
       )
       .run();
+
+    // 4b. Record privacy-first contact_submission analytics event (zero PII)
+    await recordAnalyticsEvent(c.env.DB, {
+      event_type: "contact_submission",
+      path: "/connect",
+      entity_type: "contact",
+      entity_slug: input.category,
+      source_attribution: sourceAttribution || "direct",
+    }).catch((err) => {
+      console.warn("Failed to record contact_submission analytics event:", err);
+    });
 
     // 5. Mirror into project_feedback table when relevant
     if (input.category === "project_feedback" || validProjectId) {

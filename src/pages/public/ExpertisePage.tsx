@@ -8,6 +8,7 @@ import type {
 } from "@shared/types/cms";
 import { PROJECT_DEV_STATUS_LABELS } from "@shared/constants/brand";
 import { fetchPublicExpertise } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { usePageMeta } from "@/lib/seo";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,10 @@ export function ExpertisePage() {
       "Evidence-based skills, capabilities and professional background from BUILT BY BADRDEEN.",
     canonicalPath: "/expertise",
   });
+
+  useEffect(() => {
+    trackEvent({ eventType: "expertise_visit", path: "/expertise" });
+  }, []);
 
   const [skills, setSkills] = useState<SkillRecord[]>([]);
   const [categories, setCategories] = useState<CategoryRecord[]>([]);

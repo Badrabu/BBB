@@ -3,11 +3,16 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { BRAND, MAIN_NAV } from "@shared/constants/brand";
 import { cn } from "@/lib/utils";
+import { captureSourceAttribution } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 
 export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    captureSourceAttribution(search);
+  }, [search]);
 
   useEffect(() => {
     setMobileMenuOpen(false);

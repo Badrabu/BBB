@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { ProjectRecord } from "@shared/types/cms";
 import { ApiError, fetchPublicProjectBySlug } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 import { usePageMeta } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -47,6 +48,12 @@ export function ProjectDetailPage() {
         setActiveImageUrl(firstUrl);
         setActiveCaption("");
         setLoading(false);
+        trackEvent({
+          eventType: "project_view",
+          path: `/workshop/${res.item.slug}`,
+          entityType: "project",
+          entitySlug: res.item.slug,
+        });
       })
       .catch((err) => {
         if (err?.name === "AbortError") return;
@@ -160,6 +167,14 @@ export function ProjectDetailPage() {
                     href={project.live_url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent({
+                        eventType: "demo_click",
+                        path: `/workshop/${project.slug}`,
+                        entityType: "project",
+                        entitySlug: project.slug,
+                      })
+                    }
                   >
                     <span>Open Live Project</span>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -177,6 +192,14 @@ export function ProjectDetailPage() {
                     href={project.github_url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEvent({
+                        eventType: "github_click",
+                        path: `/workshop/${project.slug}`,
+                        entityType: "project",
+                        entitySlug: project.slug,
+                      })
+                    }
                   >
                     <GitBranch className="h-4 w-4" aria-hidden="true" />
                     <span>GitHub Repository</span>

@@ -5,6 +5,7 @@ import { publicApiRoutes } from "./routes/public";
 import { adminApiRoutes } from "./routes/admin";
 import { publicMediaRoutes } from "./routes/media";
 import { createContactRoutes } from "./routes/contact";
+import { analyticsRoutes } from "./routes/analytics";
 import { getPublishedSitemapEntries } from "./services/cms";
 
 function escapeXml(value: string): string {
@@ -51,9 +52,10 @@ export function createApp(options: CreateAppOptions = {}) {
     });
   });
 
-  // Public, Contact, Admin APIs + R2 Media delivery
+  // Public, Contact, Analytics, Admin APIs + R2 Media delivery
   app.route("/api/public", publicApiRoutes);
   app.route("/api/contact", createContactRoutes(options.fetchFn));
+  app.route("/api/analytics", analyticsRoutes);
   app.route("/api/admin", adminApiRoutes);
   app.route("/media", publicMediaRoutes);
 
