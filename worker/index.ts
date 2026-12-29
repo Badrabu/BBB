@@ -1,6 +1,19 @@
 import { Hono } from "hono";
 import type { AppEnv } from "./env";
 import { securityHeaders } from "./middleware/security";
+import { publicApiRoutes } from "./routes/public";
+import { adminApiRoutes } from "./routes/admin";
+import { publicMediaRoutes } from "./routes/media";
+import { getPublishedSitemapEntries } from "./services/cms";
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
 
 export function createApp() {
   const app = new Hono<AppEnv>();
@@ -33,17 +46,10 @@ export function createApp() {
     });
   });
 
-  // Fail-closed guard for admin API endpoints until Phase 4 Access verification is implemented
-  app.all("/api/admin/*", (c) => {
-    return c.json(
-      {
-        error: "Unauthorized",
-        message:
-          "Admin authentication via Cloudflare Zero Trust Access is enforced on all admin endpoints.",
-      },
-      401
-    );
-  });
+  // Public & Admin APIs + R2 Media delivery
+  app.route("/api/public", publicApiRoutes);
+  app.route("/api/admin", adminApiRoutes);
+  app.route("/media", publicMediaRoutes);
 
   app.get("/robots.txt", (c) => {
     const siteUrl = (c.env?.SITE_URL || "https://builtbybadrdeen.com").replace(
@@ -67,24 +73,55 @@ export function createApp() {
     });
   });
 
-  app.get("/sitemap.xml", (c) => {
+  app.get("/sitemap.xml", async (c) => {
     const siteUrl = (c.env?.SITE_URL || "https://builtbybadrdeen.com").replace(
       /\/+$/,
       ""
     );
-    const staticPaths = ["/", "/library", "/workshop", "/expertise", "/connect"];
-    const urls = staticPaths
-      .map(
-        (path) =>
-          `  <url>\n    <loc>${siteUrl}${path}</loc>\n    <changefreq>weekly</changefreq>\n  </url>`
-      )
+
+    const staticEntries = [
+      { loc: `${siteUrl}/`, lastmod: "" },
+      { loc: `${siteUrl}/library`, lastmod: "" },
+      { loc: `${siteUrl}/workshop`, lastmod: "" },
+      { loc: `${siteUrl}/expertise`, lastmod: "" },
+      { loc: `${siteUrl}/connect`, lastmod: "" },
+    ];
+
+    const dynamicEntries: { loc: string; lastmod: string }[] = [];
+    if (c.env?.DB) {
+      try {
+        const published = await getPublishedSitemapEntries(c.env.DB);
+        for (const book of published.books) {
+          dynamicEntries.push({
+            loc: `${siteUrl}/library/${encodeURIComponent(book.slug)}`,
+            lastmod: book.updated_at,
+          });
+        }
+        for (const project of published.projects) {
+          dynamicEntries.push({
+            loc: `${siteUrl}/workshop/${encodeURIComponent(project.slug)}`,
+            lastmod: project.updated_at,
+          });
+        }
+      } catch (err) {
+        console.warn("Unable to query published sitemap entries from D1:", err);
+      }
+    }
+
+    const urls = [...staticEntries, ...dynamicEntries]
+      .map((entry) => {
+        const lastmodTag = entry.lastmod
+          ? `\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`
+          : "";
+        return `  <url>\n    <loc>${escapeXml(entry.loc)}</loc>${lastmodTag}\n    <changefreq>weekly</changefreq>\n  </url>`;
+      })
       .join("\n");
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 
     return c.body(xml, 200, {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": "public, max-age=1800",
     });
   });
 
