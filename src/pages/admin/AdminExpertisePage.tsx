@@ -192,11 +192,15 @@ export function AdminExpertisePage() {
     setError(null);
     setNotice(null);
     try {
+      const payload: ProfessionalProfileInput = {
+        ...profileForm,
+        section_key: profileForm.section_key.trim() || profileForm.title.trim(),
+      };
       if (editingProfileId) {
-        await updateAdminProfile(editingProfileId, profileForm);
+        await updateAdminProfile(editingProfileId, payload);
         setNotice("Profile section updated.");
       } else {
-        await createAdminProfile(profileForm);
+        await createAdminProfile(payload);
         setNotice("Profile section created.");
       }
       setProfileModalOpen(false);
@@ -898,20 +902,15 @@ export function AdminExpertisePage() {
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto p-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label className="block font-mono text-xs uppercase tracking-wider">
-                    Section Key * (lowercase-slug)
-                  </label>
-                  <Input
-                    required
-                    value={profileForm.section_key}
-                    onChange={(e) =>
-                      setProfileForm({ ...profileForm, section_key: e.target.value })
-                    }
-                    placeholder="biography"
-                  />
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+                >
+                  {error}
                 </div>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label className="block font-mono text-xs uppercase tracking-wider">
                     Heading Title *
@@ -922,6 +921,18 @@ export function AdminExpertisePage() {
                     onChange={(e) =>
                       setProfileForm({ ...profileForm, title: e.target.value })
                     }
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block font-mono text-xs uppercase tracking-wider">
+                    Section Key (auto-formatted)
+                  </label>
+                  <Input
+                    value={profileForm.section_key}
+                    onChange={(e) =>
+                      setProfileForm({ ...profileForm, section_key: e.target.value })
+                    }
+                    placeholder="e.g. collaboration_note"
                   />
                 </div>
               </div>

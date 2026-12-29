@@ -128,14 +128,31 @@ export const skillInputSchema = z.object({
   publication_status: z.enum(PUBLICATION_STATUSES).default("draft"),
 });
 
+export function normalizeSectionKey(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9_-]+/g, "_")
+    .replace(/_{2,}/g, "_")
+    .replace(/^[-_]+|[-_]+$/g, "")
+    .slice(0, 120);
+}
+
 export const sectionKeySchema = z
   .string()
   .trim()
-  .min(1, "Section key is required")
-  .max(120)
-  .regex(
-    /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/,
-    "Section key must use lowercase letters, numbers, hyphens, or underscores"
+  .transform((val) => normalizeSectionKey(val))
+  .pipe(
+    z
+      .string()
+      .min(1, "Section key must contain at least one letter or number")
+      .max(120)
+      .regex(
+        /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/,
+        "Section key must use lowercase letters, numbers, hyphens, or underscores"
+      )
   );
 
 export const professionalProfileInputSchema = z.object({

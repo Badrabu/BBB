@@ -459,5 +459,30 @@ describe("Phase 2: D1 Schema, Migrations, R2 Media & APIs", () => {
     expect(expertise.profiles).toHaveLength(1);
     expect(expertise.profiles[0].section_key).toBe("capabilities_overview");
     expect(expertise.profiles[0].title).toBe("Capabilities & Focus Areas");
+
+    // Also verify human-typed spaces/uppercase auto-normalize cleanly
+    const spacedRes = await app.request(
+      "/api/admin/profiles/profile-availability-placeholder",
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          section_key: "Collaboration Note ",
+          title: "Opportunities & Collaboration",
+          content: "Open to select creative technology projects.",
+          metadata: {},
+          is_placeholder: false,
+          visibility: "public",
+          display_order: 3,
+          publication_status: "published",
+        }),
+      },
+      env
+    );
+    expect(spacedRes.status).toBe(200);
+    const spacedBody = (await spacedRes.json()) as {
+      item: { section_key: string };
+    };
+    expect(spacedBody.item.section_key).toBe("collaboration_note");
   });
 });
