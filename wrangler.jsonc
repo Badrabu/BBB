@@ -20,9 +20,9 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "SITE_URL": "https://builtbybadrdeen.com",
-    "CF_ACCESS_TEAM_DOMAIN": "",
-    "CF_ACCESS_AUD": "",
+    "SITE_URL": "https://built-by-badrdeen.badrdeen-mail.workers.dev",
+    "CF_ACCESS_TEAM_DOMAIN": "odd-dream-ba56.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "d7b06fc0f3a5c67204760e6b6db4a5b98cb94de33b469c24748685f6fa39c6c1",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAHIEsXSwpxcGWPAe"
   },
   "d1_databases": [

@@ -164,6 +164,19 @@ export async function verifyCloudflareAccessJwt(
   return valid ? payload : null;
 }
 
+function extractAccessCookie(cookieHeader: string | null): string | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const name = part.slice(0, idx).trim();
+    if (name === "CF_Authorization") {
+      return part.slice(idx + 1).trim() || null;
+    }
+  }
+  return null;
+}
+
 export async function authenticateAdminRequest(
   headers: Headers,
   env?: Partial<WorkerBindings>
@@ -174,7 +187,8 @@ export async function authenticateAdminRequest(
   const allowedEmails = parseAllowedEmails(env?.ADMIN_ALLOWED_EMAILS);
   const jwtAssertion =
     headers.get("Cf-Access-Jwt-Assertion") ??
-    headers.get("cf-access-jwt-assertion");
+    headers.get("cf-access-jwt-assertion") ??
+    extractAccessCookie(headers.get("Cookie") ?? headers.get("cookie"));
 
   // Production / real Access JWT verification path
   if (jwtAssertion) {

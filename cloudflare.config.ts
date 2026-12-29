@@ -2,7 +2,6 @@ import { bindings, defineConfig } from "cf/config";
 
 export default defineConfig(({ mode }) => {
   const isDev = mode === "development";
-  const enableR2 = isDev || process.env.ENABLE_R2 === "true";
 
   return {
     worker: {
@@ -26,9 +25,13 @@ export default defineConfig(({ mode }) => {
               : "https://built-by-badrdeen.badrdeen-mail.workers.dev")
         ),
         CF_ACCESS_TEAM_DOMAIN: bindings.text(
-          process.env.CF_ACCESS_TEAM_DOMAIN || ""
+          process.env.CF_ACCESS_TEAM_DOMAIN ||
+            "odd-dream-ba56.cloudflareaccess.com"
         ),
-        CF_ACCESS_AUD: bindings.text(process.env.CF_ACCESS_AUD || ""),
+        CF_ACCESS_AUD: bindings.text(
+          process.env.CF_ACCESS_AUD ||
+            "d7b06fc0f3a5c67204760e6b6db4a5b98cb94de33b469c24748685f6fa39c6c1"
+        ),
         TURNSTILE_SITE_KEY: bindings.text(
           process.env.TURNSTILE_SITE_KEY || "0x4AAAAAAHIEsXSwpxcGWPAe"
         ),
@@ -50,14 +53,9 @@ export default defineConfig(({ mode }) => {
             process.env.CLOUDFLARE_D1_ID ||
             "86b61f56-95b1-4ad6-8661-bde313e93475",
         }),
-        ...(enableR2
-          ? {
-              MEDIA: bindings.r2({
-                name:
-                  process.env.CLOUDFLARE_R2_BUCKET || "built-by-badrdeen-media",
-              }),
-            }
-          : {}),
+        MEDIA: bindings.r2({
+          name: process.env.CLOUDFLARE_R2_BUCKET || "built-by-badrdeen-media",
+        }),
         ASSETS: bindings.assets(),
       },
     },
