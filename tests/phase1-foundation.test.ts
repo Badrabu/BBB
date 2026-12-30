@@ -47,17 +47,19 @@ describe("Phase 1 Foundation", () => {
     expect(xml).toContain("/library");
     expect(xml).toContain("/workshop");
     expect(xml).toContain("/expertise");
+    expect(xml).toContain("/collaborate");
     expect(xml).toContain("/connect");
     expect(xml).not.toContain("/admin");
   });
 
   it("defines exact brand constants and navigation from specification", () => {
     expect(BRAND.name).toBe("BUILT BY BADRDEEN");
-    expect(BRAND.headline).toBe("Curiosity is good. Building is better.");
+    expect(BRAND.headline).toBe("Ideas are good. Building is better.");
     expect(MAIN_NAV.map((n) => n.label)).toEqual([
       "THE LIBRARY",
       "THE WORKSHOP",
       "THE EXPERTISE",
+      "COLLABORATE",
       "CONNECT",
     ]);
     expect(PUBLICATION_STATUSES).toEqual(["draft", "published", "archived"]);

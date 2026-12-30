@@ -92,6 +92,7 @@ export function createApp(options: CreateAppOptions = {}) {
       { loc: `${siteUrl}/library`, lastmod: "" },
       { loc: `${siteUrl}/workshop`, lastmod: "" },
       { loc: `${siteUrl}/expertise`, lastmod: "" },
+      { loc: `${siteUrl}/collaborate`, lastmod: "" },
       { loc: `${siteUrl}/connect`, lastmod: "" },
     ];
 

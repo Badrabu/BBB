@@ -1,15 +1,14 @@
 export const BRAND = {
   name: "BUILT BY BADRDEEN",
-  headline: "Curiosity is good. Building is better.",
-  supportingStatement:
-    "I explore ideas across technology, finance, data and creativity — then turn them into books, applications and things people can use.",
+  headline: "Ideas are good. Building is better.",
+  supportingStatement: "Books, technology and people building what comes next.",
 } as const;
 
 export const MAIN_NAV = [
   {
     label: "THE LIBRARY",
     path: "/library",
-    summary: "Books, publishing and educational projects.",
+    summary: "Published children's books and stories.",
   },
   {
     label: "THE WORKSHOP",
@@ -19,7 +18,12 @@ export const MAIN_NAV = [
   {
     label: "THE EXPERTISE",
     path: "/expertise",
-    summary: "Skills, capabilities and evidence.",
+    summary: "Professional profile, skills and verified work.",
+  },
+  {
+    label: "COLLABORATE",
+    path: "/collaborate",
+    summary: "Building in data or AI — projects and collaboration.",
   },
   {
     label: "CONNECT",

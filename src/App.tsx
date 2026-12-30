@@ -9,6 +9,7 @@ import { BookDetailPage } from "@/pages/public/BookDetailPage";
 import { WorkshopPage } from "@/pages/public/WorkshopPage";
 import { ProjectDetailPage } from "@/pages/public/ProjectDetailPage";
 import { ExpertisePage } from "@/pages/public/ExpertisePage";
+import { CollaboratePage } from "@/pages/public/CollaboratePage";
 import { ConnectPage } from "@/pages/public/ConnectPage";
 import { SectionShellPage } from "@/pages/SectionShellPage";
 
@@ -68,6 +69,7 @@ export function App() {
             <Route path="/workshop" element={<WorkshopPage />} />
             <Route path="/workshop/:slug" element={<ProjectDetailPage />} />
             <Route path="/expertise" element={<ExpertisePage />} />
+            <Route path="/collaborate" element={<CollaboratePage />} />
             <Route path="/connect" element={<ConnectPage />} />
             <Route
               path="*"
